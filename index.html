@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt-to-Drug · Pharmaceutical Superintelligence Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #faf9f7;
+  --bg-warm: #f5f3ef;
+  --bg-card: #ffffff;
+  --text: #1a1a1a;
+  --text-secondary: #555;
+  --text-tertiary: #888;
+  --accent: #c0392b;
+  --accent-light: #e74c3c;
+  --accent-bg: #fdf0ef;
+  --blue: #2471a3;
+  --blue-light: #d4e6f1;
+  --green: #1e8449;
+  --green-light: #d5f5e3;
+  --purple: #6c3483;
+  --purple-light: #e8daef;
+  --orange: #ca6f1e;
+  --orange-light: #fdebd0;
+  --teal: #148f77;
+  --teal-light: #d1f2eb;
+  --border: #e0ddd8;
+  --border-light: #ece9e4;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --radius: 6px;
+  --font-serif: 'Crimson Pro', Georgia, serif;
+  --font-sans: 'Source Sans 3', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 0;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.header-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.header h1 {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 0.4rem;
+}
+
+.header h1 span { font-weight: 600; }
+
+.header-sub {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+  max-width: 700px;
+}
+
+.header-meta {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.header-meta a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.header-meta a:hover { text-decoration: underline; }
+
+/* ── Navigation ── */
+.nav {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  padding: 0.75rem 1.2rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Main ── */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── Sections ── */
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  margin-bottom: 0.3rem;
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+  max-width: 680px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.card-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* ── Pipeline Flow ── */
+.pipeline-container {
+  position: relative;
+  padding: 2rem 0;
+}
+
+.pipeline-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.pipeline-stage {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.pipeline-stage:hover { transform: translateY(-2px); }
+
+.stage-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  margin: 0 0.4rem;
+  height: 100%;
+  transition: all 0.2s;
+}
+
+.pipeline-stage.active .stage-box {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-md);
+}
+
+.stage-number {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.stage-name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.stage-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.stage-arrow {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--border);
+  font-size: 1.2rem;
+  z-index: 2;
+}
+
+/* ── Stage Detail ── */
+.stage-detail {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-top: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.stage-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.stage-detail-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.stage-detail h3 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.stage-detail h3 + p {
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+.detail-section h4 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 0.6rem;
+}
+
+.detail-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.detail-section li {
+  font-size: 0.88rem;
+  padding: 0.3rem 0;
+  padding-left: 1.2rem;
+  position: relative;
+  color: var(--text-secondary);
+}
+
+.detail-section li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Timeline Comparison ── */
+.timeline-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .timeline-compare { grid-template-columns: 1fr; }
+}
+
+.timeline-track {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.timeline-track h4 {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.timeline-track .track-duration {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.timeline-bar-container {
+  margin: 0.5rem 0;
+}
+
+.timeline-bar-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.timeline-bar {
+  height: 24px;
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.timeline-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* ── Tools Section ── */
+.tool-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  transition: all 0.2s;
+}
+
+.tool-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.tool-name {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+
+.tool-role {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  margin-bottom: 0.5rem;
+}
+
+.tool-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.tool-tag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+/* ── Stats Row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  margin-top: 0.3rem;
+}
+
+.stat-sublabel {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-tertiary);
+}
+
+/* ── Canvas ── */
+.canvas-container {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 1.5rem 0;
+}
+
+.canvas-container canvas {
+  display: block;
+  width: 100%;
+}
+
+/* ── Chart containers ── */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .chart-row { grid-template-columns: 1fr; }
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.chart-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.chart-card .chart-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  margin-bottom: 1rem;
+}
+
+/* ── Case Study ── */
+.case-study {
+  background: var(--bg-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin: 1rem 0;
+}
+
+.case-study-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.case-study h4 {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.case-study p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.case-milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.7rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  margin: 0.3rem 0.3rem 0 0;
+}
+
+.case-milestone .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* ── Risk Table ── */
+.risk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.risk-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding: 0.6rem 0.8rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.risk-table td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.risk-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.risk-high { background: #fde8e8; color: #c0392b; }
+.risk-medium { background: #fef5e7; color: #ca6f1e; }
+.risk-low { background: #eafaf1; color: #1e8449; }
+
+/* ── Bibliography ── */
+.bib-list {
+  list-style: none;
+  padding: 0;
+  counter-reset: bib;
+}
+
+.bib-list li {
+  counter-increment: bib;
+  padding: 0.5rem 0;
+  padding-left: 2.5rem;
+  position: relative;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.bib-list li::before {
+  content: counter(bib) '.';
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  width: 2rem;
+  text-align: right;
+}
+
+.bib-list li a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.bib-list li a:hover { text-decoration: underline; }
+
+.bib-journal {
+  font-style: italic;
+}
+
+/* ── Footer ── */
+.footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border);
+}
+
+/* ── Architecture Canvas ── */
+.arch-canvas {
+  width: 100%;
+  height: 520px;
+}
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeInUp 0.4s ease forwards;
+  opacity: 0;
+}
+
+.animate-in:nth-child(1) { animation-delay: 0.05s; }
+.animate-in:nth-child(2) { animation-delay: 0.1s; }
+.animate-in:nth-child(3) { animation-delay: 0.15s; }
+.animate-in:nth-child(4) { animation-delay: 0.2s; }
+.animate-in:nth-child(5) { animation-delay: 0.25s; }
+.animate-in:nth-child(6) { animation-delay: 0.3s; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-label">ACS Central Science · February 2026</div>
+    <h1>From Prompt to Drug: Toward <span>Pharmaceutical Superintelligence</span></h1>
+    <p class="header-sub">Interactive visualization of Insilico Medicine & Eli Lilly's framework for fully autonomous, AI-orchestrated drug discovery — from natural language prompt to clinical candidate.</p>
+    <div class="header-meta">
+      <span>Insilico Medicine × Eli Lilly</span>
+      <a href="https://pubs.acs.org/doi/10.1021/acscentsci.5c01473" target="_blank">DOI: 10.1021/acscentsci.5c01473</a>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="pipeline">Pipeline</button>
+    <button class="nav-btn" data-tab="architecture">Architecture</button>
+    <button class="nav-btn" data-tab="tools">AI Platforms</button>
+    <button class="nav-btn" data-tab="timeline">Timeline</button>
+    <button class="nav-btn" data-tab="cases">Case Studies</button>
+    <button class="nav-btn" data-tab="risks">Safeguards</button>
+    <button class="nav-btn" data-tab="evidence">Evidence</button>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- ═══ TAB: Pipeline ═══ -->
+<div id="tab-pipeline" class="tab-content active">
+  <h2 class="section-title">The Prompt-to-Drug Pipeline</h2>
+  <p class="section-desc">A scientist inputs a natural language request — the AI reasoning controller decomposes it into biology, chemistry, and clinical modules, each autonomously orchestrated.</p>
+
+  <!-- Prompt Input -->
+  <div class="card" style="margin-bottom:1.5rem; border-left: 3px solid var(--accent);">
+    <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+      <span style="font-size:1.2rem;">💬</span>
+      <span class="card-subtitle">USER PROMPT</span>
+    </div>
+    <p style="font-family:var(--font-serif); font-size:1.15rem; font-style:italic; color:var(--text);">
+      "Design a drug for idiopathic pulmonary fibrosis targeting a novel mechanism."
+    </p>
+  </div>
+
+  <!-- Pipeline stages -->
+  <div class="pipeline-flow" id="pipelineFlow">
+    <div class="pipeline-stage active" data-stage="0">
+      <div class="stage-box" style="border-top:3px solid var(--accent);">
+        <div class="stage-number" style="color:var(--accent);">Stage 01</div>
+        <div class="stage-name">AI Reasoning Controller</div>
+        <div class="stage-desc">Central orchestrator decomposes prompt, plans multi-step workflow, coordinates agents</div>
+      </div>
+      <div class="stage-arrow">→</div>
+    </div>
+    <div class="pipeline-stage" data-stage="1">
+      <div class="stage-box" style="border-top:3px solid var(--blue);">
+        <div class="stage-number" style="color:var(--blue);">Stage 02</div>
+        <div class="stage-name">Biology Module</div>
+        <div class="stage-desc">Target discovery, hypothesis generation, disease pathway analysis, validation</div>
+      </div>
+      <div class="stage-arrow">→</div>
+    </div>
+    <div class="pipeline-stage" data-stage="2">
+      <div class="stage-box" style="border-top:3px solid var(--green);">
+        <div class="stage-number" style="color:var(--green);">Stage 03</div>
+        <div class="stage-name">Chemistry Module</div>
+        <div class="stage-desc">Generative molecular design, docking, FEP, retrosynthesis, automated synthesis</div>
+      </div>
+      <div class="stage-arrow">→</div>
+    </div>
+    <div class="pipeline-stage" data-stage="3">
+      <div class="stage-box" style="border-top:3px solid var(--purple);">
+        <div class="stage-number" style="color:var(--purple);">Stage 04</div>
+        <div class="stage-name">Preclinical Module</div>
+        <div class="stage-desc">In vitro/in vivo validation, ADMET prediction, toxicology screening, PK/PD</div>
+      </div>
+      <div class="stage-arrow">→</div>
+    </div>
+    <div class="pipeline-stage" data-stage="4">
+      <div class="stage-box" style="border-top:3px solid var(--orange);">
+        <div class="stage-number" style="color:var(--orange);">Stage 05</div>
+        <div class="stage-name">Clinical Module</div>
+        <div class="stage-desc">Trial design, outcome prediction, patient stratification, regulatory strategy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Detail Panel -->
+  <div class="stage-detail" id="stageDetail">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" style="margin-top:2rem;">
+    <div class="stat-card animate-in">
+      <div class="stat-value" style="color:var(--accent);">21</div>
+      <div class="stat-label">Days to Hit Discovery</div>
+      <div class="stat-sublabel">GENTRL · DDR1 inhibitor</div>
+    </div>
+    <div class="stat-card animate-in">
+      <div class="stat-value" style="color:var(--blue);">18</div>
+      <div class="stat-label">Months Target → Phase I</div>
+      <div class="stat-sublabel">IPF · Rentosertib (ISM001-055)</div>
+    </div>
+    <div class="stat-card animate-in">
+      <div class="stat-value" style="color:var(--green);">22</div>
+      <div class="stat-label">PCC Nominations</div>
+      <div class="stat-sublabel">Since 2021 · 30+ assets</div>
+    </div>
+    <div class="stat-card animate-in">
+      <div class="stat-value" style="color:var(--purple);">60–200</div>
+      <div class="stat-label">Molecules per Program</div>
+      <div class="stat-sublabel">vs 5,000–10,000 traditional</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: Architecture ═══ -->
+<div id="tab-architecture" class="tab-content">
+  <h2 class="section-title">System Architecture</h2>
+  <p class="section-desc">The hierarchical architecture: a central reasoning controller orchestrates domain-specific AI agents, which interface with both computational tools and automated laboratory systems.</p>
+
+  <div class="canvas-container">
+    <canvas id="archCanvas" class="arch-canvas"></canvas>
+  </div>
+
+  <div class="card-grid" style="margin-top:1.5rem;">
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--accent-bg);color:var(--accent);">🧠</div>
+        <div>
+          <div class="card-title">Reasoning Controller</div>
+          <div class="card-subtitle">Central Orchestrator</div>
+        </div>
+      </div>
+      <p>Advanced reasoning model (GPT-o1/Gemini-class) that decomposes high-level prompts into actionable tasks, plans multi-step workflows, delegates to domain agents, and revises strategies based on experimental readouts.</p>
+    </div>
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--blue-light);color:var(--blue);">🤖</div>
+        <div>
+          <div class="card-title">Domain Agents</div>
+          <div class="card-subtitle">Specialized AI Systems</div>
+        </div>
+      </div>
+      <p>Each pipeline stage has dedicated AI agents with domain-specific training: biology agents mine omics data, chemistry agents generate molecules, clinical agents model trial outcomes. Agents communicate through structured APIs.</p>
+    </div>
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--green-light);color:var(--green);">🔬</div>
+        <div>
+          <div class="card-title">Lab Automation</div>
+          <div class="card-subtitle">Physical Execution Layer</div>
+        </div>
+      </div>
+      <p>Microfluidic synthesis, high-throughput screening, automated assays. Humanoid-in-the-loop systems interact with legacy equipment. 24/7 continuous experimentation with minimal downtime between cycles.</p>
+    </div>
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--purple-light);color:var(--purple);">📊</div>
+        <div>
+          <div class="card-title">Data Feedback Loop</div>
+          <div class="card-subtitle">Closed-Loop Learning</div>
+        </div>
+      </div>
+      <p>Experimental results feed back into the controller. Failed hypotheses update priors. Successful results trigger next-stage planning. Each iteration refines the model's understanding of the target biology and chemical space.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: Tools ═══ -->
+<div id="tab-tools" class="tab-content">
+  <h2 class="section-title">AI Platforms & Tools</h2>
+  <p class="section-desc">Existing Insilico Medicine platforms that serve as foundational components for the Prompt-to-Drug vision, plus the broader ecosystem of AI drug discovery tools.</p>
+
+  <div class="card-grid">
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--blue);">PandaOmics</div>
+      <div class="tool-role">Target Discovery Engine</div>
+      <div class="tool-desc">Mines scientific literature, patents, grants, omics data, and clinical trial databases to identify and prioritize novel therapeutic targets. Uses NLP + knowledge graphs for hypothesis generation.</div>
+      <div class="tool-tag" style="background:var(--blue-light);color:var(--blue);">Biology Module</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--blue);">DORA</div>
+      <div class="tool-role">AI Research Assistant</div>
+      <div class="tool-desc">Agentic AI research tool that analyzes scientific literature, generates biological hypotheses, and proposes experimental designs. Powered by multimodal foundation models.</div>
+      <div class="tool-tag" style="background:var(--blue-light);color:var(--blue);">Biology Module</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--green);">Chemistry42</div>
+      <div class="tool-role">Generative Molecular Design</div>
+      <div class="tool-desc">Designs novel molecules from user prompts using 3D structural analysis. Incorporates ADMET prediction, molecular docking, and free-energy perturbation for lead optimization.</div>
+      <div class="tool-tag" style="background:var(--green-light);color:var(--green);">Chemistry Module</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--green);">Chemistry42 Retrosynthesis</div>
+      <div class="tool-role">Synthesis Planning</div>
+      <div class="tool-desc">Plans synthetic routes for novel compounds using AI-driven retrosynthetic analysis. Identifies commercially available starting materials and optimizes reaction conditions.</div>
+      <div class="tool-tag" style="background:var(--green-light);color:var(--green);">Chemistry Module</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--purple);">InClinico</div>
+      <div class="tool-role">Clinical Trial Prediction</div>
+      <div class="tool-desc">Forecasts clinical trial outcomes, predicts probability of success at each phase, identifies optimal patient populations, and recommends trial design parameters.</div>
+      <div class="tool-tag" style="background:var(--purple-light);color:var(--purple);">Clinical Module</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--accent);">GENTRL</div>
+      <div class="tool-role">Tensorial RL for Drug Design</div>
+      <div class="tool-desc">Generative Tensorial Reinforcement Learning — discovered potent DDR1 kinase inhibitors in 21 days. Autoencoder-based model that learns molecular structure-property relationships.</div>
+      <div class="tool-tag" style="background:var(--accent-bg);color:var(--accent);">Generative AI</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--teal);">nach0</div>
+      <div class="tool-role">Multimodal Foundation Model</div>
+      <div class="tool-desc">Natural and Chemical Languages foundation model — jointly processes molecular representations and natural language for multi-task drug discovery applications.</div>
+      <div class="tool-tag" style="background:var(--teal-light);color:var(--teal);">Foundation Model</div>
+    </div>
+    <div class="tool-card animate-in">
+      <div class="tool-name" style="color:var(--orange);">Pharma.AI</div>
+      <div class="tool-role">Unified Platform</div>
+      <div class="tool-desc">End-to-end generative AI-powered solution spanning biology, chemistry, and medicine development. Orchestration layer for all Insilico AI subsystems.</div>
+      <div class="tool-tag" style="background:var(--orange-light);color:var(--orange);">Platform</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: Timeline ═══ -->
+<div id="tab-timeline" class="tab-content">
+  <h2 class="section-title">Timeline Comparison</h2>
+  <p class="section-desc">Traditional drug discovery vs. AI-accelerated pipelines: a dramatic compression across every stage.</p>
+
+  <div class="timeline-compare">
+    <div class="timeline-track">
+      <h4>Traditional Drug Discovery</h4>
+      <div class="track-duration" style="color:var(--text-tertiary);">Total: 10–15 years · $2.6B average cost</div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>Target Discovery</span><span>3–5 years</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:35%;background:var(--blue);"></div>
+        </div>
+      </div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>Lead Optimization</span><span>2–3 years</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:22%;background:var(--green);"></div>
+        </div>
+      </div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>Preclinical</span><span>1–2 years</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:14%;background:var(--purple);"></div>
+        </div>
+      </div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>Clinical Trials</span><span>6–8 years</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:55%;background:var(--orange);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-track" style="border-color:var(--accent);">
+      <h4 style="color:var(--accent);">AI-Accelerated Pipeline</h4>
+      <div class="track-duration" style="color:var(--accent);">Target: 3–5 years · ~$300M–500M est. cost</div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>AI Target Discovery</span><span>1–6 months</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:5%;background:var(--blue);"></div>
+        </div>
+      </div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>Generative Chemistry</span><span>21 days–6 months</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:4%;background:var(--green);"></div>
+        </div>
+      </div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>AI-Guided Preclinical</span><span>6–12 months</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:8%;background:var(--purple);"></div>
+        </div>
+      </div>
+      <div class="timeline-bar-container">
+        <div class="timeline-bar-label"><span>AI-Optimized Clinical</span><span>2–4 years</span></div>
+        <div class="timeline-bar" style="background:var(--border-light);">
+          <div class="timeline-bar-fill" style="width:30%;background:var(--orange);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h4>Cost Reduction by Stage</h4>
+      <div class="chart-subtitle">Estimated savings from AI integration</div>
+      <canvas id="costChart" height="240"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>AI Drug Discovery Evolution</h4>
+      <div class="chart-subtitle">Key milestones and capability expansion</div>
+      <canvas id="evolutionChart" height="240"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: Cases ═══ -->
+<div id="tab-cases" class="tab-content">
+  <h2 class="section-title">Proof-of-Concept Case Studies</h2>
+  <p class="section-desc">Individual pipeline stages that have already been automated and validated in real-world drug discovery programs.</p>
+
+  <div class="case-study animate-in">
+    <div class="case-study-label">Case Study 1 · Nature Biotechnology 2019</div>
+    <h4>DDR1 Kinase Inhibitor — 21-Day Discovery</h4>
+    <p>Using the GENTRL (Generative Tensorial Reinforcement Learning) model, Insilico discovered potent and selective DDR1 kinase inhibitors in just 21 days from concept to hit compound. An additional 27 days for synthesis and validation — total 48 days from start to validated hit.</p>
+    <div style="margin-top:0.75rem;">
+      <span class="case-milestone"><span class="dot" style="background:var(--accent);"></span>Day 0: Project initiation</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--blue);"></span>Day 12: GENTRL generates candidates</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--green);"></span>Day 21: Hit compound identified</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--purple);"></span>Day 48: Synthesized & validated</span>
+    </div>
+  </div>
+
+  <div class="case-study animate-in">
+    <div class="case-study-label">Case Study 2 · Nature Biotechnology 2024 / Nature Medicine 2025</div>
+    <h4>Rentosertib (ISM001-055) — IPF TNIK Inhibitor</h4>
+    <p>First AI-discovered drug to advance to Phase IIa. Generative AI identified TNIK as a novel target for idiopathic pulmonary fibrosis. From target discovery to Phase I in 18 months — vs. 3–6 years typical. Phase IIa showed positive proof-of-concept results, validating AI-driven drug development in the clinical setting.</p>
+    <div style="margin-top:0.75rem;">
+      <span class="case-milestone"><span class="dot" style="background:var(--accent);"></span>PandaOmics: TNIK target ID</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--blue);"></span>Chemistry42: Lead optimization</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--green);"></span>18 months → Phase I</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--purple);"></span>Phase IIa: Positive PoC</span>
+    </div>
+  </div>
+
+  <div class="case-study animate-in">
+    <div class="case-study-label">Case Study 3 · JCIM 2022</div>
+    <h4>CDK20 Inhibitor — 30-Day Design</h4>
+    <p>Chemistry42 designed a novel CDK20 inhibitor within 30 days using structure-based generative design. The compound was synthesized and validated in cell-based assays with sub-micromolar potency. Demonstrates the chemistry module's ability to rapidly explore novel chemical space.</p>
+    <div style="margin-top:0.75rem;">
+      <span class="case-milestone"><span class="dot" style="background:var(--accent);"></span>Day 0: Target structure input</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--green);"></span>Day 30: Lead compound designed</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--purple);"></span>Validated: Sub-µM potency</span>
+    </div>
+  </div>
+
+  <div class="case-study animate-in">
+    <div class="case-study-label">Case Study 4 · Portfolio-Wide 2021–2024</div>
+    <h4>22 Preclinical Candidates Across 30+ Programs</h4>
+    <p>Powered by the Pharma.AI platform, Insilico has nominated 22 preclinical candidates since 2021, averaging 12–18 months per program (vs. 3–6 years traditional) with only 60–200 molecules synthesized per program (vs. 5,000–10,000 typical). Key therapeutic areas: fibrosis, oncology, immunology, CNS.</p>
+    <div style="margin-top:0.75rem;">
+      <span class="case-milestone"><span class="dot" style="background:var(--accent);"></span>22 PCC nominations</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--blue);"></span>12–18 mo avg turnaround</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--green);"></span>60–200 compounds/program</span>
+      <span class="case-milestone"><span class="dot" style="background:var(--orange);"></span>$120M Qilu Pharma collab</span>
+    </div>
+  </div>
+
+  <div class="chart-row" style="margin-top:1.5rem;">
+    <div class="chart-card">
+      <h4>Compounds Synthesized per Program</h4>
+      <div class="chart-subtitle">AI-driven efficiency vs. traditional screening</div>
+      <canvas id="compoundsChart" height="240"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>Time to PCC Nomination</h4>
+      <div class="chart-subtitle">Months from project start to preclinical candidate</div>
+      <canvas id="timeChart" height="240"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: Risks ═══ -->
+<div id="tab-risks" class="tab-content">
+  <h2 class="section-title">Safeguards & Risk Mitigation</h2>
+  <p class="section-desc">The framework acknowledges significant risks with autonomous AI-driven drug discovery and proposes multi-layered safeguards.</p>
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th>Risk</th>
+          <th>Severity</th>
+          <th>Description</th>
+          <th>Mitigation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Hallucinations</strong></td>
+          <td><span class="risk-badge risk-high">High</span></td>
+          <td>AI generates plausible but incorrect biological hypotheses or molecular structures</td>
+          <td>Multi-agent validation, experimental verification checkpoints</td>
+        </tr>
+        <tr>
+          <td><strong>Error Propagation</strong></td>
+          <td><span class="risk-badge risk-high">High</span></td>
+          <td>Errors in early stages cascade through pipeline (wrong target → wasted chemistry)</td>
+          <td>Stage-gate reviews, human oversight at critical decision points</td>
+        </tr>
+        <tr>
+          <td><strong>Data Bias</strong></td>
+          <td><span class="risk-badge risk-medium">Medium</span></td>
+          <td>Training data biases lead to systematic blind spots in target or chemical space</td>
+          <td>Diverse training data, bias audits, adversarial testing</td>
+        </tr>
+        <tr>
+          <td><strong>Overfitting to Metrics</strong></td>
+          <td><span class="risk-badge risk-medium">Medium</span></td>
+          <td>AI optimizes computational scores that don't translate to biological activity</td>
+          <td>Wet-lab validation loops, multi-objective optimization</td>
+        </tr>
+        <tr>
+          <td><strong>Regulatory Uncertainty</strong></td>
+          <td><span class="risk-badge risk-medium">Medium</span></td>
+          <td>Autonomous AI decisions lack clear regulatory framework for approval</td>
+          <td>Auditability mechanisms, "AI arms" in clinical trials</td>
+        </tr>
+        <tr>
+          <td><strong>Lab Safety</strong></td>
+          <td><span class="risk-badge risk-low">Low</span></td>
+          <td>Autonomous synthesis without adequate safety checks</td>
+          <td>Hazard prediction models, synthesis safety constraints</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-grid">
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--accent-bg);color:var(--accent);">👤</div>
+        <div>
+          <div class="card-title">Human-in-the-Loop</div>
+          <div class="card-subtitle">Critical Decision Points</div>
+        </div>
+      </div>
+      <p>Human experts review and approve at high-stakes junctures: target validation, lead candidate selection, IND filing decisions, and clinical protocol design. The AI proposes; humans dispose.</p>
+    </div>
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--blue-light);color:var(--blue);">🤖</div>
+        <div>
+          <div class="card-title">Humanoid-in-the-Loop</div>
+          <div class="card-subtitle">Physical Lab Automation</div>
+        </div>
+      </div>
+      <p>Robotic systems (including humanoid robots) interact with legacy lab equipment, enabling 24/7 experimentation. Bridge between digital AI decisions and physical experimental execution.</p>
+    </div>
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--green-light);color:var(--green);">🔍</div>
+        <div>
+          <div class="card-title">Auditability</div>
+          <div class="card-subtitle">Decision Traceability</div>
+        </div>
+      </div>
+      <p>Every AI decision logged with reasoning chain, confidence scores, and evidence sources. Full traceability from prompt to candidate enables regulatory review and failure analysis.</p>
+    </div>
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--orange-light);color:var(--orange);">⚕️</div>
+        <div>
+          <div class="card-title">AI Arms in Trials</div>
+          <div class="card-subtitle">Real-World Validation</div>
+        </div>
+      </div>
+      <p>Clinical trials include "AI arms" where AI-predicted outcomes are prospectively validated against real patient data. Builds evidence base for AI reliability in clinical decision-making.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: Evidence ═══ -->
+<div id="tab-evidence" class="tab-content">
+  <h2 class="section-title">Key References</h2>
+  <p class="section-desc">Peer-reviewed publications underlying the Prompt-to-Drug framework.</p>
+
+  <div class="card">
+    <ol class="bib-list">
+      <li>Zhavoronkov, A. <em>et al.</em> From Prompt to Drug: Toward Pharmaceutical Superintelligence. <span class="bib-journal">ACS Central Science</span> (2026). <a href="https://pubs.acs.org/doi/10.1021/acscentsci.5c01473" target="_blank">DOI: 10.1021/acscentsci.5c01473</a></li>
+      <li>Zhavoronkov, A. <em>et al.</em> Deep learning enables rapid identification of potent DDR1 kinase inhibitors. <span class="bib-journal">Nature Biotechnology</span> <strong>37</strong>, 1038–1040 (2019). <a href="https://www.nature.com/articles/s41587-019-0224-x" target="_blank">DOI</a></li>
+      <li>Ren, F. <em>et al.</em> A small-molecule TNIK inhibitor targets fibrosis in preclinical and clinical models. <span class="bib-journal">Nature Biotechnology</span> (2024). <a href="https://www.nature.com/articles/s41587-024-02143-0" target="_blank">DOI</a></li>
+      <li>Ren, F. <em>et al.</em> A generative AI-discovered TNIK inhibitor for idiopathic pulmonary fibrosis: a randomized phase 2a trial. <span class="bib-journal">Nature Medicine</span> (2025). <a href="https://www.nature.com/articles/s41591-025-03743-2" target="_blank">DOI</a></li>
+      <li>Ivanenkov, Y. A. <em>et al.</em> Chemistry42: An AI-Driven Platform for Molecular Design and Optimization. <span class="bib-journal">J. Chem. Inf. Model.</span> (2023). <a href="https://pubs.acs.org/doi/full/10.1021/acs.jcim.2c01191" target="_blank">DOI</a></li>
+      <li>Kamya, P. <em>et al.</em> PandaOmics: An AI-Driven Platform for Therapeutic Target and Biomarker Discovery. <span class="bib-journal">J. Chem. Inf. Model.</span> (2024). <a href="https://pubs.acs.org/doi/10.1021/acs.jcim.3c01619" target="_blank">DOI</a></li>
+      <li>Ozerov, I. V. <em>et al.</em> Prediction of Clinical Trials Outcomes Based on Target Choice and Clinical Trial Design with Multi-Modal Artificial Intelligence. <span class="bib-journal">Clin. Pharmacol. Ther.</span> (2023). <a href="https://ascpt.onlinelibrary.wiley.com/doi/10.1002/cpt.3008" target="_blank">DOI</a></li>
+      <li>Livne, M. <em>et al.</em> nach0: multimodal natural and chemical languages foundation model. <span class="bib-journal">Chemical Science</span> <strong>15</strong>, 8380–8389 (2024). <a href="https://pubs.rsc.org/en/content/articlehtml/2024/sc/d4sc00966e" target="_blank">DOI</a></li>
+      <li>Zhavoronkov, A. <em>et al.</em> Hallmarks of aging-based dual-purpose disease and age-associated targets predicted using PandaOmics AI-powered discovery engine. <span class="bib-journal">Aging</span> (2020). <a href="https://www.aging-us.com/article/203960/text" target="_blank">DOI</a></li>
+      <li>Subbiah, V. The next generation of evidence-based medicine. <span class="bib-journal">Nature Medicine</span> <strong>29</strong>, 49–58 (2023).</li>
+    </ol>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  Prompt-to-Drug Pipeline Visualizer · Based on Zhavoronkov <em>et al.</em> ACS Central Science (2026) · Built by Q
+</div>
+
+<script>
+// ── Tab Navigation ──
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+
+    // Trigger charts
+    if (btn.dataset.tab === 'timeline') renderTimelineCharts();
+    if (btn.dataset.tab === 'cases') renderCaseCharts();
+    if (btn.dataset.tab === 'architecture') renderArchCanvas();
+  });
+});
+
+// ── Stage Data ──
+const stageData = [
+  {
+    title: 'AI Reasoning Controller',
+    subtitle: 'Central orchestrator for the entire pipeline',
+    color: 'var(--accent)',
+    bg: 'var(--accent-bg)',
+    icon: '🧠',
+    capabilities: [
+      'Decomposes natural language prompts into multi-step workflows',
+      'Plans and sequences tasks across biology, chemistry, clinical modules',
+      'Delegates to domain-specific AI agents via structured APIs',
+      'Monitors progress and revises strategies based on experimental readouts',
+      'Maintains global context across all pipeline stages'
+    ],
+    technologies: [
+      'Advanced reasoning models (GPT-o1 class)',
+      'Multi-agent orchestration frameworks',
+      'Chain-of-thought planning with tool use',
+      'Memory and state management systems',
+      'API integration with legacy lab equipment'
+    ]
+  },
+  {
+    title: 'Biology Module',
+    subtitle: 'Target discovery, hypothesis generation, validation',
+    color: 'var(--blue)',
+    bg: 'var(--blue-light)',
+    icon: '🧬',
+    capabilities: [
+      'Mine multi-omics data (genomics, transcriptomics, proteomics)',
+      'Analyze disease pathways and identify druggable targets',
+      'Generate and rank biological hypotheses',
+      'Validate targets using causal inference and network analysis',
+      'Prioritize targets by druggability, safety, novelty'
+    ],
+    technologies: [
+      'PandaOmics — target discovery engine',
+      'DORA — AI research assistant',
+      'Knowledge graph reasoning',
+      'Single-cell and spatial omics analysis',
+      'Literature NLP and patent mining'
+    ]
+  },
+  {
+    title: 'Chemistry Module',
+    subtitle: 'Molecular design, optimization, synthesis',
+    color: 'var(--green)',
+    bg: 'var(--green-light)',
+    icon: '⚗️',
+    capabilities: [
+      'Generate novel molecular structures with desired properties',
+      'Molecular docking and binding affinity prediction',
+      'Free-energy perturbation (FEP) calculations',
+      'ADMET property optimization',
+      'Retrosynthetic route planning and automated synthesis'
+    ],
+    technologies: [
+      'Chemistry42 — generative molecular design',
+      'GENTRL — tensorial RL for drug design',
+      'nach0 — multimodal chemical language model',
+      'Molecular docking (AutoDock, Glide)',
+      'Microfluidic synthesis platforms'
+    ]
+  },
+  {
+    title: 'Preclinical Module',
+    subtitle: 'Validation, safety, pharmacology',
+    color: 'var(--purple)',
+    bg: 'var(--purple-light)',
+    icon: '🔬',
+    capabilities: [
+      'In vitro assay design and execution (automated)',
+      'In silico toxicology and safety profiling',
+      'PK/PD modeling and dose prediction',
+      'Formulation optimization',
+      'IND-enabling study design'
+    ],
+    technologies: [
+      'High-throughput screening automation',
+      'AI-driven ADMET prediction models',
+      'Organ-on-a-chip integration',
+      'Humanoid-in-the-loop lab systems',
+      'Real-time experimental data feedback'
+    ]
+  },
+  {
+    title: 'Clinical Module',
+    subtitle: 'Trial design, prediction, regulatory',
+    color: 'var(--orange)',
+    bg: 'var(--orange-light)',
+    icon: '⚕️',
+    capabilities: [
+      'Predict clinical trial outcomes by phase',
+      'Identify optimal patient populations',
+      'Design adaptive trial protocols',
+      'Forecast regulatory approval probability',
+      'Generate regulatory submission documents'
+    ],
+    technologies: [
+      'InClinico — clinical trial prediction engine',
+      'Real-world evidence integration',
+      'Biomarker-driven patient stratification',
+      'AI arms for prospective validation',
+      'Electronic health record analysis'
+    ]
+  }
+];
+
+function renderStageDetail(idx) {
+  const s = stageData[idx];
+  document.getElementById('stageDetail').innerHTML = `
+    <div class="stage-detail-header">
+      <div class="stage-detail-icon" style="background:${s.bg};color:${s.color};">${s.icon}</div>
+      <div>
+        <h3>${s.title}</h3>
+        <p>${s.subtitle}</p>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-section">
+        <h4>Key Capabilities</h4>
+        <ul>${s.capabilities.map(c => `<li>${c}</li>`).join('')}</ul>
+      </div>
+      <div class="detail-section">
+        <h4>Technologies & Tools</h4>
+        <ul>${s.technologies.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+}
+
+renderStageDetail(0);
+
+document.querySelectorAll('.pipeline-stage').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.pipeline-stage').forEach(e => e.classList.remove('active'));
+    el.classList.add('active');
+    renderStageDetail(parseInt(el.dataset.stage));
+  });
+});
+
+// ── Architecture Canvas ──
+function renderArchCanvas() {
+  const canvas = document.getElementById('archCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 520 * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = '520px';
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width, H = 520;
+  ctx.clearRect(0, 0, W, H);
+
+  // Colors
+  const colors = {
+    accent: '#c0392b', blue: '#2471a3', green: '#1e8449',
+    purple: '#6c3483', orange: '#ca6f1e', teal: '#148f77',
+    bg: '#faf9f7', card: '#ffffff', border: '#e0ddd8', text: '#1a1a1a', textSec: '#555'
+  };
+
+  function drawBox(x, y, w, h, label, sublabel, color, filled) {
+    ctx.save();
+    ctx.fillStyle = filled ? color : colors.card;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = filled ? 0 : 1.5;
+    const r = 6;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+    ctx.fill();
+    if (!filled) ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = filled ? '#fff' : colors.text;
+    ctx.font = `600 13px 'Source Sans 3', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x + w/2, y + h/2 - (sublabel ? 4 : 2));
+    if (sublabel) {
+      ctx.fillStyle = filled ? 'rgba(255,255,255,0.7)' : colors.textSec;
+      ctx.font = `11px 'Source Sans 3', sans-serif`;
+      ctx.fillText(sublabel, x + w/2, y + h/2 + 12);
+    }
+    ctx.restore();
+  }
+
+  function drawArrow(x1, y1, x2, y2, color) {
+    ctx.save();
+    ctx.strokeStyle = color || colors.border;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const len = 7;
+    ctx.fillStyle = color || colors.border;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - len * Math.cos(angle - 0.35), y2 - len * Math.sin(angle - 0.35));
+    ctx.lineTo(x2 - len * Math.cos(angle + 0.35), y2 - len * Math.sin(angle + 0.35));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Layer 0: User Prompt
+  drawBox(W/2 - 80, 20, 160, 40, '💬 User Prompt', '', colors.accent, true);
+
+  // Layer 1: Reasoning Controller
+  drawArrow(W/2, 60, W/2, 90, colors.accent);
+  drawBox(W/2 - 110, 90, 220, 50, '🧠 Reasoning Controller', 'Plans, delegates, revises', colors.accent, false);
+
+  // Layer 2: Domain Modules
+  const modY = 180;
+  const modW = 150, modH = 50;
+  const modules = [
+    { label: '🧬 Biology', sub: 'Target Discovery', color: colors.blue, x: W*0.12 },
+    { label: '⚗️ Chemistry', sub: 'Molecular Design', color: colors.green, x: W*0.32 },
+    { label: '🔬 Preclinical', sub: 'Validation', color: colors.purple, x: W*0.52 },
+    { label: '⚕️ Clinical', sub: 'Trial Design', color: colors.orange, x: W*0.72 },
+  ];
+
+  modules.forEach(m => {
+    drawArrow(W/2, 140, m.x + modW/2, modY, m.color);
+    drawBox(m.x, modY, modW, modH, m.label, m.sub, m.color, false);
+  });
+
+  // Layer 3: AI Tools
+  const toolY = 270;
+  const toolW = 120, toolH = 42;
+  const tools = [
+    { label: 'PandaOmics', sub: '', color: colors.blue, x: W*0.05 },
+    { label: 'DORA', sub: '', color: colors.blue, x: W*0.2 },
+    { label: 'Chemistry42', sub: '', color: colors.green, x: W*0.37 },
+    { label: 'GENTRL', sub: '', color: colors.green, x: W*0.52 },
+    { label: 'InClinico', sub: '', color: colors.orange, x: W*0.69 },
+    { label: 'nach0', sub: '', color: colors.teal, x: W*0.84 },
+  ];
+
+  // Arrows from modules to tools
+  drawArrow(modules[0].x + modW/2, modY + modH, tools[0].x + toolW/2, toolY, colors.blue);
+  drawArrow(modules[0].x + modW/2, modY + modH, tools[1].x + toolW/2, toolY, colors.blue);
+  drawArrow(modules[1].x + modW/2, modY + modH, tools[2].x + toolW/2, toolY, colors.green);
+  drawArrow(modules[1].x + modW/2, modY + modH, tools[3].x + toolW/2, toolY, colors.green);
+  drawArrow(modules[3].x + modW/2, modY + modH, tools[4].x + toolW/2, toolY, colors.orange);
+  drawArrow(modules[1].x + modW/2, modY + modH, tools[5].x + toolW/2, toolY, colors.teal);
+
+  tools.forEach(t => {
+    drawBox(t.x, toolY, toolW, toolH, t.label, t.sub, t.color, false);
+  });
+
+  // Layer 4: Lab Systems
+  const labY = 350;
+  const labW = 140, labH = 42;
+  const labs = [
+    { label: '🔬 HTS Automation', color: colors.purple, x: W*0.1 },
+    { label: '🧪 Microfluidic Synth', color: colors.green, x: W*0.35 },
+    { label: '🤖 Humanoid Robots', color: colors.teal, x: W*0.6 },
+  ];
+
+  tools.forEach((t, i) => {
+    const labIdx = i < 2 ? 0 : (i < 4 ? 1 : 2);
+    drawArrow(t.x + toolW/2, toolY + toolH, labs[labIdx].x + labW/2, labY, '#ccc');
+  });
+
+  labs.forEach(l => {
+    drawBox(l.x, labY, labW, labH, l.label, '', l.color, false);
+  });
+
+  // Feedback loop
+  ctx.save();
+  ctx.strokeStyle = colors.accent;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(W*0.92, labY + labH/2);
+  ctx.lineTo(W*0.95, labY + labH/2);
+  ctx.lineTo(W*0.95, 115);
+  ctx.lineTo(W/2 + 110, 115);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = colors.accent;
+  ctx.beginPath();
+  ctx.moveTo(W/2 + 110, 115);
+  ctx.lineTo(W/2 + 117, 111);
+  ctx.lineTo(W/2 + 117, 119);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Feedback label
+  ctx.save();
+  ctx.fillStyle = colors.accent;
+  ctx.font = `500 10px 'JetBrains Mono', monospace`;
+  ctx.textAlign = 'center';
+  ctx.fillText('FEEDBACK LOOP', W*0.95 - 2, (labY + 115) / 2);
+  ctx.restore();
+
+  // Layer labels
+  ctx.save();
+  ctx.fillStyle = colors.textSec;
+  ctx.font = `500 9px 'JetBrains Mono', monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillText('LAYER 1: ORCHESTRATION', 12, 105);
+  ctx.fillText('LAYER 2: DOMAIN MODULES', 12, modY + 12);
+  ctx.fillText('LAYER 3: AI TOOLS', 12, toolY + 12);
+  ctx.fillText('LAYER 4: PHYSICAL EXECUTION', 12, labY + 12);
+  ctx.restore();
+
+  // Bottom legend
+  ctx.save();
+  ctx.fillStyle = colors.textSec;
+  ctx.font = `11px 'Source Sans 3', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Prompt-to-Drug Architecture · Insilico Medicine & Eli Lilly (ACS Central Science 2026)', W/2, H - 20);
+  ctx.restore();
+}
+
+// ── Timeline Charts ──
+let costChartInstance, evoChartInstance;
+function renderTimelineCharts() {
+  if (costChartInstance) costChartInstance.destroy();
+  if (evoChartInstance) evoChartInstance.destroy();
+
+  const chartFont = { family: "'Source Sans 3', sans-serif", size: 11 };
+  Chart.defaults.font = chartFont;
+
+  costChartInstance = new Chart(document.getElementById('costChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Target\nDiscovery', 'Lead\nOptimization', 'Preclinical', 'Phase I', 'Phase II', 'Phase III'],
+      datasets: [
+        {
+          label: 'Traditional ($M)',
+          data: [150, 200, 180, 250, 400, 800],
+          backgroundColor: 'rgba(224,221,216,0.8)',
+          borderColor: '#ccc',
+          borderWidth: 1
+        },
+        {
+          label: 'AI-Accelerated ($M)',
+          data: [15, 30, 90, 150, 300, 600],
+          backgroundColor: 'rgba(192,57,43,0.7)',
+          borderColor: '#c0392b',
+          borderWidth: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: 'Cost ($M)', font: { size: 11 } },
+          grid: { color: '#ece9e4' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  evoChartInstance = new Chart(document.getElementById('evolutionChart'), {
+    type: 'line',
+    data: {
+      labels: ['2012', '2015', '2018', '2019', '2021', '2023', '2024', '2026'],
+      datasets: [{
+        label: 'AI Capability Index',
+        data: [10, 20, 35, 50, 65, 78, 88, 95],
+        borderColor: '#c0392b',
+        backgroundColor: 'rgba(192,57,43,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#c0392b'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            afterLabel: function(ctx) {
+              const labels = {
+                0: 'Deep learning for drug targets',
+                1: 'AlphaFold precursors',
+                2: 'GENTRL: 21-day hit discovery',
+                3: 'DDR1 inhibitor (Nat Biotech)',
+                4: 'ISM001-055 enters Phase I',
+                5: 'Foundation models for pharma',
+                6: 'Phase IIa positive results',
+                7: 'Prompt-to-Drug vision'
+              };
+              return labels[ctx.dataIndex] || '';
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true, max: 100,
+          title: { display: true, text: 'Capability (%)', font: { size: 11 } },
+          grid: { color: '#ece9e4' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ── Case Study Charts ──
+let compChartInstance, timeChartInstance;
+function renderCaseCharts() {
+  if (compChartInstance) compChartInstance.destroy();
+  if (timeChartInstance) timeChartInstance.destroy();
+
+  const chartFont = { family: "'Source Sans 3', sans-serif", size: 11 };
+  Chart.defaults.font = chartFont;
+
+  compChartInstance = new Chart(document.getElementById('compoundsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Traditional\nHTS', 'Fragment\nScreening', 'Insilico AI\n(Avg)', 'DDR1\n(GENTRL)', 'CDK20\n(Chem42)'],
+      datasets: [{
+        label: 'Compounds Synthesized',
+        data: [10000, 3000, 130, 80, 40],
+        backgroundColor: ['#e0ddd8', '#e0ddd8', 'rgba(192,57,43,0.7)', 'rgba(36,113,163,0.7)', 'rgba(30,132,73,0.7)'],
+        borderWidth: 1,
+        borderColor: ['#ccc', '#ccc', '#c0392b', '#2471a3', '#1e8449']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          type: 'logarithmic',
+          title: { display: true, text: 'Compounds (log scale)', font: { size: 11 } },
+          grid: { color: '#ece9e4' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  timeChartInstance = new Chart(document.getElementById('timeChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Traditional\nAvg', 'Insilico\nAvg', 'DDR1\nKinase', 'ISM001-055\n(IPF)', 'CDK20'],
+      datasets: [{
+        label: 'Months',
+        data: [60, 15, 1.6, 18, 1],
+        backgroundColor: ['#e0ddd8', 'rgba(192,57,43,0.7)', 'rgba(36,113,163,0.7)', 'rgba(108,52,131,0.7)', 'rgba(30,132,73,0.7)'],
+        borderWidth: 1,
+        borderColor: ['#ccc', '#c0392b', '#2471a3', '#6c3483', '#1e8449']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: 'Months to PCC/Hit', font: { size: 11 } },
+          grid: { color: '#ece9e4' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// Initial render
+setTimeout(renderArchCanvas, 100);
+window.addEventListener('resize', renderArchCanvas);
+</script>
+</body>
+</html>
